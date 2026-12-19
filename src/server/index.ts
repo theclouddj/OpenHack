@@ -12,7 +12,7 @@ import { settingsPatchSchema, startScanSchema, triagePatchSchema } from "../shar
 import { chatAskSchema } from "../shared/chat";
 import { dashboardFile } from "./static";
 import { standalone } from "./embedded";
-import { localRequestError, mutationRequestError, securityHeaders, sessionCookie, sessionRequestError, tokensEqual } from "./security";
+import { dashboardHostname, localRequestError, mutationRequestError, securityHeaders, sessionCookie, sessionRequestError, tokensEqual } from "./security";
 import { DirectoryListingError, directoryListSchema, listDirectories } from "./directories";
 import { FolderPickerError, pickNativeFolder, type FolderPicker } from "./folder-picker";
 import { openFindingSource, sourceEditors } from "./editors";
@@ -115,7 +115,7 @@ export function startDashboard(options: DashboardOptions): Bun.Server<void> {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("Invalid dashboard port.");
 
   return Bun.serve<void>({
-    hostname: "127.0.0.1",
+    hostname: dashboardHostname(),
     port,
     maxRequestBodySize: 64 * 1024,
     async fetch(request, server) {

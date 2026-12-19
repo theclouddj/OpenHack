@@ -15,10 +15,10 @@ const NOTICES = ["LICENSE", "THIRD_PARTY_NOTICES.md", "BUN-LICENSE.md", "FONT-LI
 /**
  * The keys OpenHack signs its releases with (Ed25519 public keys). An update is installed only when one of
  * them signed it, so a release changed by anyone else is refused even if its checksum was changed to match.
- * The private halves are held by OpenHack's maintainers and are never in this repository. To rotate, add the
+ * The private halves are held by this repository's maintainers and are never in this repository. To rotate, add the
  * new key here one release before signing with it.
  */
-export const RELEASE_KEYS = ["MCowBQYDK2VwAyEAMyg0ZNrxS78cH/YhLpaKmCkIfi85E2p3Nf7ds8QrelI="] as const;
+export const RELEASE_KEYS = ["MCowBQYDK2VwAyEA8M4TazOlwV9fLwhDsARwdRi3F0buga0eTOqClwAwr+k="] as const;
 /** What a release signature covers: the archive's name, so one release cannot stand in for another, and its SHA-256. */
 export const signedMessage = (archive: string, sha256: string) => Buffer.from(`${archive}\n${sha256}\n`);
 

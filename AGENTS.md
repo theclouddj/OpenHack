@@ -2,7 +2,7 @@
 
 ## Scope
 
-This repository contains the local Bun/TypeScript CLI, its React/Vite dashboard, and two harnesses. The dashboard binds to loopback and stores scans, pentests, findings, settings, and credentials under the user's `.openhack` directory.
+This repository contains the local Bun/TypeScript CLI, its React/Vite dashboard, and two harnesses. The dashboard binds to loopback and stores scans, pentests, findings, settings, and credentials under the user's `.openhack` directory. The container image sets `OPENHACK_BIND=0.0.0.0` so a published port can reach it; Host checks still accept only localhost.
 
 ## Layout
 
@@ -24,7 +24,7 @@ OpenHack must stay fully usable with no account: scanning, pentesting, findings 
 - **What leaves the machine:** the sign-in exchange, the request for addresses (a count and a label made from the target's host), and the polling for mail. Mail to those addresses is received and kept by OpenHack. Source code, targets beyond that label, findings, reports and model keys are never sent to OpenHack.
 - Mail is written by the target or by a stranger. The tester is told to treat it as data, and the dashboard's activity names the sender and recipient, not the content.
 - Adding another hosted service needs the same shape: optional, behind this sign-in, a failure never blocks local work, and what it sends is documented here and in the README. Do not add telemetry.
-- **Updates** (`src/core/updates.ts`). OpenHack asks GitHub for the latest release, and on request downloads it, checks its published SHA-256 and its signature, confirms it runs, and renames it over the installed executable; the dashboard then restarts on it. Every release archive is signed (`bun run sign:release`, an Ed25519 key whose public half is `RELEASE_KEYS`): the updater refuses a release without a valid `.sig`, so sign before publishing. The private key never belongs in this repository; to rotate, ship the new public key one release before signing with it. Nothing new starts in the dashboard while an update installs. Only a release executable replaces itself. It is refused while a scan or pentest runs. The check can be turned off (`updateCheck`, `OPENHACK_NO_UPDATE_CHECK=1`).
+- **Updates** (`src/core/updates.ts`). OpenHack asks GitHub for the latest release, and on request downloads it, checks its published SHA-256 and its signature, confirms it runs, and renames it over the installed executable; the dashboard then restarts on it. Every release archive is signed (`bun run sign:release`, an Ed25519 key whose public half is `RELEASE_KEYS`): the updater refuses a release without a valid `.sig`, so sign before publishing. The private key never belongs in this repository; to rotate, ship the new public key one release before signing with it. `main` publishes the `package.json` version as a GitHub Release when that tag is missing; CI signs with the `OPENHACK_RELEASE_KEY` Actions secret. Nothing new starts in the dashboard while an update installs. Only a release executable replaces itself. It is refused while a scan or pentest runs. The check can be turned off (`updateCheck`, `OPENHACK_NO_UPDATE_CHECK=1`).
 - Tests use a fake app (`tests/account.test.ts`) and a fake mailbox (`engine/tests/test_mailbox.py`); automated tests must not call the OpenHack app or GitHub.
 
 ## Pentest safeguards

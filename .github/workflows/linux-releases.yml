@@ -39,3 +39,52 @@ jobs:
           name: openhack-${{ matrix.platform }}
           path: dist/releases/*
           if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: linux-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'theclouddj/OpenHack'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist/artifacts
+      - name: Collect Linux archives
+        run: |
+          mkdir -p dist/releases
+          find dist/artifacts -type f \( -name '*.tar.gz' -o -name '*.sha256' \) -exec cp {} dist/releases/ \;
+          ls -l dist/releases
+      - name: Sign release archives
+        env:
+          OPENHACK_RELEASE_KEY: ${{ secrets.OPENHACK_RELEASE_KEY }}
+        run: |
+          if [ -z "$OPENHACK_RELEASE_KEY" ]; then
+            echo "Set the OPENHACK_RELEASE_KEY Actions secret to the Ed25519 release private key (PEM). Unsigned archives are not published."
+            exit 1
+          fi
+          key_file=$(mktemp)
+          printf '%s\n' "$OPENHACK_RELEASE_KEY" > "$key_file"
+          OPENHACK_RELEASE_KEY_FILE="$key_file" bun run sign:release
+          rm -f "$key_file"
+      - name: Tag and publish the version from package.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(bun -e 'console.log(require("./package.json").version)')
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already published"
+            exit 0
+          fi
+          gh release create "$tag" dist/releases/* \
+            --target "$GITHUB_SHA" \
+            --title "OpenHack $version" \
+            --notes "Linux standalone release $version from main. Archives are SHA-256 checksummed and Ed25519 signed."

@@ -13,7 +13,7 @@ async function fixture(os = "Linux", arch = "x86_64", missingBinary = false) {
   await mkdir(home); await mkdir(mocks);
   const platform = "linux";
   const target = arch === "arm64" || arch === "aarch64" ? "arm64" : "x64";
-  const name = `openhack-2.1.1-${platform}-${target}`;
+  const name = `openhack-0.1.0-${platform}-${target}`;
   const folder = join(root, name); await mkdir(folder);
   if (!missingBinary) await writeFile(join(folder, "openhack"), "fixture executable; must not be run by installer\n");
   for (const notice of ["LICENSE", "THIRD_PARTY_NOTICES.md", "BUN-LICENSE.md", "FONT-LICENSE.txt", "DEPENDENCY-LICENSES.txt"])
@@ -72,8 +72,8 @@ for (const [os, arch, target] of [["Linux", "aarch64", "linux-arm64"], ["Linux",
     expect(await readFile(binary, "utf8")).toContain("must not be run");
     expect((await stat(binary)).mode & 0o777).toBe(0o755);
     expect(await readFile(join(f.home, ".local/bin/openhack-licenses/BUN-LICENSE.md"), "utf8")).toContain("license fixture");
-    expect(await readFile(f.log, "utf8")).toContain(`https://github.com/theclouddj/OpenHack/releases/download/v2.1.1/openhack-2.1.1-${target}.tar.gz`);
-    expect(await readFile(f.log, "utf8")).toContain(`https://github.com/theclouddj/OpenHack/releases/download/v2.1.1/openhack-2.1.1-${target}.tar.gz.sig`);
+    expect(await readFile(f.log, "utf8")).toContain(`https://github.com/theclouddj/OpenHack/releases/download/v0.1.0/openhack-0.1.0-${target}.tar.gz`);
+    expect(await readFile(f.log, "utf8")).toContain(`https://github.com/theclouddj/OpenHack/releases/download/v0.1.0/openhack-0.1.0-${target}.tar.gz.sig`);
     expect(result.out).toContain('export PATH="$HOME/.local/bin:$PATH"');
   });
 }
@@ -107,7 +107,8 @@ test("installer rejects malformed metadata, missing executable, unsupported host
   expect((await f.run()).err).toContain("Invalid release checksum");
   expect((await f.run(["--version", "../../evil"])).code).not.toBe(0);
   expect((await f.run(["--version", "2.1.0\n3.0.0"])).code).not.toBe(0);
-  expect((await f.run(["--version", "0.2.4"])).code).not.toBe(0);
+  expect((await f.run(["--version", "0.2"])).code).not.toBe(0);
+  expect((await f.run(["--version", "next"])).code).not.toBe(0);
   expect((await f.run([], { TEST_OS: "Darwin" })).err).toContain("This installer supports Linux");
   expect((await f.run([], { TEST_OS: "Windows_NT" })).err).toContain("This installer supports Linux");
   expect((await f.run([], { TEST_ARCH: "riscv64" })).err).toContain("Unsupported processor");
@@ -120,6 +121,6 @@ test("installer supports custom directories and replaces an old binary", async (
   const f = await fixture();
   const dir = join(f.root, "custom bin"); await mkdir(dir);
   await writeFile(join(dir, "openhack"), "old");
-  expect((await f.run(["--version", "v2.1.1", "--install-dir", dir])).code).toBe(0);
+  expect((await f.run(["--version", "v0.1.0", "--install-dir", dir])).code).toBe(0);
   expect(await readFile(join(dir, "openhack"), "utf8")).toContain("fixture executable");
 });

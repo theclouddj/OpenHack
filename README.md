@@ -19,7 +19,7 @@ On Linux:
 curl -fsSL https://raw.githubusercontent.com/theclouddj/OpenHack/main/install.sh | sh
 ```
 
-The installer currently selects **v2.1.1**. It detects the processor, downloads the matching Linux GitHub release archive, verifies its SHA-256 checksum and Ed25519 signature, and installs `openhack` in `~/.local/bin`. License notices are preserved in `~/.local/bin/openhack-licenses`. It needs no sudo, does not modify shell profiles, and does not start the app automatically. If needed, add the directory to your current terminal's PATH:
+The installer currently selects **v0.1.0**. It detects the processor, downloads the matching Linux GitHub release archive, verifies its SHA-256 checksum and Ed25519 signature, and installs `openhack` in `~/.local/bin`. License notices are preserved in `~/.local/bin/openhack-licenses`. It needs no sudo, does not modify shell profiles, and does not start the app automatically. If needed, add the directory to your current terminal's PATH:
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
@@ -29,10 +29,18 @@ openhack
 To select a version or installation directory:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/theclouddj/OpenHack/main/install.sh | sh -s -- --version 2.1.1 --install-dir "$HOME/.local/bin"
+curl -fsSL https://raw.githubusercontent.com/theclouddj/OpenHack/main/install.sh | sh -s -- --version 0.1.0 --install-dir "$HOME/.local/bin"
 ```
 
-**Release status:** Linux archives are published on [GitHub Releases](https://github.com/theclouddj/OpenHack/releases). The installer selects **v2.1.1** when that tag is published. Earlier releases use the previous harness and are not installed by this script.
+**Release status:** `main` is the current release line. The first published version is **v0.1.0**. Linux archives are published on [GitHub Releases](https://github.com/theclouddj/OpenHack/releases) when `main` lands a version that does not yet have a tag. The installer selects **v0.1.0**.
+
+The app image is `ghcr.io/theclouddj/openhack:0.1.0` (also tagged `latest`). Publish the dashboard on loopback only:
+
+```sh
+docker run --rm -p 127.0.0.1:6969:6969 -v openhack-data:/data -v "$PWD:/work" ghcr.io/theclouddj/openhack:0.1.0
+```
+
+Open the URL printed in the container logs. Scan data lives in the `openhack-data` volume. To run pentests from the container, also mount the host Docker socket: `-v /var/run/docker.sock:/var/run/docker.sock`.
 
 To install manually, use the standalone downloads on [GitHub Releases](https://github.com/theclouddj/OpenHack/releases). Choose the archive matching your processor:
 
@@ -243,7 +251,7 @@ An update downloads the release for your system from GitHub, checks it against i
 
 The check asks GitHub for the latest release and sends nothing about you or your work. Turn it off in Settings, with `openhack config set updateCheck off`, or with `OPENHACK_NO_UPDATE_CHECK=1`; you can still update by hand.
 
-Version 2.0.0 has no updater. Run the installer again once to get one: `curl -fsSL https://raw.githubusercontent.com/theclouddj/OpenHack/main/install.sh | sh`. A copy run from source is updated with git.
+A copy run from source is updated with git. The container image does not replace itself; pull a newer image instead.
 
 ## Development
 
@@ -301,7 +309,9 @@ bun run package:standalone bun-linux-x64
 
 Linux executables are written to `dist/standalone/<platform>/`; versioned archives and checksums go to `dist/releases/`. `bun run sign:release` signs each archive with the release key named by `OPENHACK_RELEASE_KEY_FILE`; the in-app updater installs only signed releases. CI builds and smoke-tests the Linux ARM64 and x64 targets on matching runners, including dashboard assets and start/reuse/stop behavior with no runtime on `PATH`.
 
-The **Linux releases** workflow uploads unsigned CI artifacts for those two Linux targets. It never publishes a release automatically. A successful cross-compile alone is not a native runtime test.
+On `main`, the **Linux releases** workflow signs those archives with the `OPENHACK_RELEASE_KEY` Actions secret and publishes the `package.json` version as a GitHub Release and `v*` tag when that tag does not already exist. A repository admin must set that secret to the Ed25519 private key whose public half is in `RELEASE_KEYS`. Pull requests still upload unsigned CI artifacts only. A successful cross-compile alone is not a native runtime test.
+
+Build the app image locally with `docker build -t openhack .`. The **OpenHack app image** workflow publishes `ghcr.io/theclouddj/openhack` from `main`.
 
 ## License
 

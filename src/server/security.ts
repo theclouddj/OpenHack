@@ -2,6 +2,14 @@ import { timingSafeEqual } from "node:crypto";
 
 export const SESSION_COOKIE = "openhack_session";
 
+/** Loopback by default. The container image sets OPENHACK_BIND=0.0.0.0 so a published port can reach it. */
+export function dashboardHostname(env: NodeJS.ProcessEnv = process.env): "127.0.0.1" | "0.0.0.0" {
+  const bind = env.OPENHACK_BIND?.trim();
+  if (!bind || bind === "127.0.0.1") return "127.0.0.1";
+  if (bind === "0.0.0.0") return "0.0.0.0";
+  throw new Error("OPENHACK_BIND must be 127.0.0.1 or 0.0.0.0.");
+}
+
 export function tokensEqual(supplied: string, expected: string): boolean {
   const left = Buffer.from(supplied);
   const right = Buffer.from(expected);

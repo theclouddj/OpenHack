@@ -1,0 +1,14 @@
+.git
+.github
+.cursor
+node_modules
+dist
+.openhack
+.env
+.env.*
+docs
+**/.venv
+**/__pycache__
+**/.pytest_cache
+src/harnesses/pentest/engine/runs
+src/harnesses/pentest/engine/tests
